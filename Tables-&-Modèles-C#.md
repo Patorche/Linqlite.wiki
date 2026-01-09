@@ -130,3 +130,78 @@ les attributs (```NotNull```)
 les valeurs par défaut C# (```= ""```, ```= 0```, etc.)
 
 Règles :
+| Cas| Colonne SQL|
+|--------|------|
+| Propriété non nullable| NOT NULL DEFAULT|
+| Propriété nullable| Colonne nullable |
+| [NotNull]| NOT NULL DEFAULT|
+
+### Mapping des types C# → SQLite
+| Type C#| Type Sqlite|
+|--------|------------|
+|Type |C#	Type SQLite|
+|int, |long	INTEGER|
+|bool	|INTEGER (0/1)|
+|float, double	|REAL|
+|decimal	|REAL|
+|string	|TEXT|
+|DateTime	|TEXT (ISO8601)|
+|Guid	|TEXT|
+|enum	|INTEGER|
+|T? (nullable)	|même type, nullable|
+
+### Création & évolution du schéma
+Lors de :
+
+```csharp
+provider.EnsureTablesCreated();
+```
+Linqlite :
+
+1. lit les attributs du modèle
+2. génère un CREATE TABLE IF NOT EXISTS
+3. compare les colonnes existantes via PRAGMA table_info
+4. ajoute les colonnes manquantes via ALTER TABLE ADD COLUMN
+5. crée les index uniques (Unique, UniqueGroup)
+6. ajoute les clés étrangères (FOREIGN KEY)
+
+Linqlite **ne supprime jamais **de colonne.
+
+### Exemple complet
+```csharp
+public class Photo
+{
+    [Column("id")]
+    [PrimaryKey(AutoIncrement = true)]
+    public long? Id { get; set; } = -1;
+
+    [Column("filename")]
+    [Unique(OnConflict = ConflictAction.Ignore)]
+    public string? Filename { get; set; } = string.Empty;
+
+    [Column("takendate")]
+    [NotNull]
+    public DateTime? TakenDate { get; set; } = DateTime.Now;
+
+    [Column("folder")]
+    [UniqueGroup("fullpath", OnConflict = ConflictAction.Ignore, IsUpsertKey = true)]
+    public string? Folder { get; set; } = string.Empty;
+
+    [Column("width")]
+    public int? Width { get; set; } = 0;
+}
+```
+SQL généré :
+
+```sql
+CREATE TABLE IF NOT EXISTS Photo (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT DEFAULT '',
+    takendate TEXT NOT NULL DEFAULT '',
+    folder TEXT DEFAULT '',
+    width INTEGER DEFAULT 0,
+    UNIQUE("filename","folder") ON CONFLICT IGNORE,
+    PRIMARY KEY("id" AUTOINCREMENT)
+);
+
+```
