@@ -130,25 +130,26 @@ les attributs (```NotNull```)
 les valeurs par défaut C# (```= ""```, ```= 0```, etc.)
 
 Règles :
-| Cas| Colonne SQL|
-|--------|------|
-| Propriété non nullable| NOT NULL DEFAULT|
-| Propriété nullable| Colonne nullable |
-| [NotNull]| NOT NULL DEFAULT|
+| Cas                   | Colonne SQL           |
+|-----------------------|-----------------------|
+| Propriété non nullable| ```NOT NULL DEFAULT```|
+| Propriété nullable    | Colonne nullable      |
+| ```[NotNull]```       | ```NOT NULL DEFAULT```|
 
 ### Mapping des types C# → SQLite
-| Type C#| Type Sqlite|
-|--------|------------|
-|Type |C#	Type SQLite|
-|int, |long	INTEGER|
-|bool	|INTEGER (0/1)|
-|float, double	|REAL|
-|decimal	|REAL|
-|string	|TEXT|
-|DateTime	|TEXT (ISO8601)|
-|Guid	|TEXT|
-|enum	|INTEGER|
-|T? (nullable)	|même type, nullable|
+
+|Type C#                   | Type Sqlite       |
+|--------------------------|-------------------|
+|Type C#	           |Type SQLite        |
+|```int```, long           |```INTEGER```      |
+|```bool```                |```INTEGER (0/1)```|
+|```float```, ```double	```|```REAL```         |
+|```decimal```             |```REAL```         |
+|```string```              |```TEXT```         |
+|```DateTime```            |```EXT ```         |
+|```Guid```                |```TEXT```         |
+|```enum```                |```INTEGER```      |
+|```T?``` (nullable)	   |même type, nullable|
 
 ### Création & évolution du schéma
 Lors de :
@@ -165,7 +166,7 @@ Linqlite :
 5. crée les index uniques (Unique, UniqueGroup)
 6. ajoute les clés étrangères (FOREIGN KEY)
 
-Linqlite **ne supprime jamais **de colonne.
+Linqlite ne **supprime jamais** de colonne.
 
 ### Exemple complet
 ```csharp
