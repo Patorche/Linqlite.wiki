@@ -1,5 +1,4 @@
 Linqlite repose sur une architecture simple, modulaire et lisible.
-Chaque composant a une responsabilité claire, ce qui rend le système facile à comprendre, à maintenir et à étendre.
 
 L’objectif :
 
@@ -7,7 +6,7 @@ L’objectif :
 
 
 ## Provider SQLite
-```LinqSqliteProvider``` est le coeur de Linqlite.
+```LinqliteProvider``` est le coeur de Linqlite.
 
 Responsabilités :
 * gérer la connexion SQLite
@@ -17,7 +16,7 @@ Responsabilités :
 * déléguer la gestion du schéma
 * gérer le tracking d’entités (voir plus bas)
 
-Le provider reste volontairement mince : il coordonne, il ne fait pas tout.
+Le provider reste volontairement mince : il ne fait que coordonner.
 
 ## ```TableLite<T>``` — la source LINQ
 ```TableLite<T>``` implémente ```IQueryable<T>```.
@@ -33,7 +32,7 @@ Exemple :
 
 ```csharp
 var photos = provider.Table<Photo>();
-var recent = photos.Where(p => p.DateTaken >= cutoff).ToList();
+var recent = photos.Where(p => p.DateTaken >= date).ToList();
 ```
 
 ### Analyse LINQ (Expression Visitors)
@@ -46,10 +45,10 @@ Il traduit :
 * ```Skip ```/ ```Take```
 * ```Count```, ```Any```, ```First```, ```Single```, etc.
 
-Chaque nœud LINQ est converti en un élément d’un **SQL Tree**.
+Chaque nœud LINQ est converti en un élément d’un **arbre SQL**.
 
-### SQL Tree — représentation intermédiaire
-Le SQL Tree est une structure interne qui représente la requête de manière typée et indépendante du SQL texte.
+### L’arbre SQL — représentation intermédiaire
+L’arbre SQL est une structure interne qui représente la requête de manière typée et indépendante du SQL texte.
 
 Exemples de nœuds :
 ```SqlSelect```
@@ -72,7 +71,7 @@ Objectifs :
 * permettre des évolutions futures sans casser le reste
 
 ### Générateur SQL
-À partir du SQL Tree, Linqlite génère un SQL SQLite propre et déterministe.
+À partir de l’arbre SQL, Linqlite génère un SQL SQLite propre et déterministe.
 
 Exemple :
 
@@ -93,7 +92,7 @@ Une fois le SQL généré :
 ### Exécute la commande
 ### Lit les résultats
 ### Hydrate les objets C#
-### Enregistre les entités hydratées dans le tracker
+### Enregistre les entités hydratées et suit leurs modifications pour mises à jour automatique (désactivable)
 
 Hydratation :
 * mapping colonne → propriété
@@ -102,12 +101,11 @@ Hydratation :
 * valeurs par défaut
 
 ### Tracking d’entités
-Linqlite suit automatiquement les entités retournées par les requêtes.
+Linqlite suit automatiquement les entités retournées par les requêtes si le mode de tracking est activé sur la Table. Il est activé par défaut. 
 
 Objectifs :
 * détecter les modifications
-* générer des UPDATE ciblés
-* éviter les UPDATE inutiles
+* générer des UPDATE ciblés sans que l'applicatif n'est à s'en préoccuper. 
 
 permettre un workflow naturel :
 
@@ -115,12 +113,6 @@ permettre un workflow naturel :
 var photo = photos.First(p => p.Id == 42);
 photo.FlashEnabled = true; // Un UPDATE est déclenché
 ```
-Le tracking repose sur :
-* un dictionnaire interne d’entités suivies
-* une génération SQL ciblée (```UPDATE Photo SET FlashEnabled = 1 WHERE Id = 42```)
-
-C’est léger, efficace, et cohérent avec l’esprit Linqlite.
-
 ### Gestion automatique du schéma
 Linqlite gère :
 * ```CREATE TABLE IF NOT EXISTS```
