@@ -1,94 +1,161 @@
-# Vue d’ensemble
+Linqlite repose sur une architecture simple, modulaire et lisible.
+Chaque composant a une responsabilité claire, ce qui rend le système facile à comprendre, à maintenir et à étendre.
 
-Linqlite est composé de quelques blocs bien séparés, chacun avec une responsabilité claire :
+L’objectif :
 
-> * Provider SQLite
-> * Sources LINQ (```TableLite<T>```)
-> * Analyse des expressions (visitors LINQ)
-> * Arbre SQL (SQL Tree)
-> * Générateur SQL
-> * Exécution & hydratation
-> * Gestion du schéma (création/évolution des tables)
+> transformer une requête LINQ en SQL SQLite propre, l’exécuter, hydrater les objets, suivre leurs modifications, et gérer automatiquement le schéma.
 
-L’objectif est simple :
-prendre une requête LINQ, la transformer en SQL SQLite propre, l’exécuter, et retourner les résultats… sans magie ni surprise.
 
-## Composant central : le provider SQLite
-Le point d’entrée de Linqlite est le provider : ```LinqSqliteProvider```.
+## Provider SQLite
+```LinqSqliteProvider``` est le coeur de Linqlite.
 
-Responsabilités principales :
+Responsabilités :
+* gérer la connexion SQLite
+* Enregistrer les types d’entités via Table<T>()
+* exposer les sources LINQ (TableLite<T>)
+* orchestrer l’exécution des requêtes
+* déléguer la gestion du schéma
+* gérer le tracking d’entités (voir plus bas)
 
-Connexion : Gérer la chaîne de connexion SQLite à partir d’un nom de fichier.
-Tables enregistrées : Maintenir la liste des types d’entités déclarés via Table<T>().
-Exposition des tables : Fournir Table<T>(), qui retourne une instance de TableLite<T>.
-Gestion du schéma : Déléguer à un composant dédié la création / mise à jour des tables (EnsureTablesCreated).
+Le provider reste volontairement mince : il coordonne, il ne fait pas tout.
 
-Exemple d’utilisation :
+## ```TableLite<T>``` — la source LINQ
+```TableLite<T>``` implémente ```IQueryable<T>```.
 
-```csharp
-var provider = new LinqLiteProvider("photolab.db");
+Elle sert à :
+* capturer les expressions LINQ
+* stocker le contexte d’exécution
+* déclencher la traduction LINQ → SQL
+* retourner les résultats hydratés
+* enregistrer les entités retournées pour le tracking
 
-var photos = provider.Table<Photo>();
-var tags   = provider.Table<Tag>();
-
-provider.EnsureTablesCreated();
-```
-Le provider reste volontairement mince : il orchestre, il ne fait pas tout lui-même.
-
-## Sources Linq : ```TableLite<T>```
-Les tables sont exposées via ```TableLite<T>```, une implémentation légère de IQueryable<T>.
-
-Rôle de ```TableLite<T>``` :
-
-Point d’entrée LINQ :  
-Permet d’écrire des requêtes du type :
-
-```csharp
-var recentPhotos = photos
-    .Where(p => p.DateTaken >= someDate)
-    .OrderByDescending(p => p.DateTaken);
-```
-Stockage du contexte :  
-Conserve une référence au provider et à l’expression LINQ courante.
-
-Déclenchement de l’exécution :  
-Lorsque la requête est matérialisée (```ToList()```, ```FirstOrDefault()```, etc.), ```TableLite<T>``` délègue au provider / exécuteur la conversion en SQL + exécution.
-
-Côté API, le code utilisateur ne voit que :
+Exemple :
 
 ```csharp
 var photos = provider.Table<Photo>();
+var recent = photos.Where(p => p.DateTaken >= cutoff).ToList();
 ```
-… mais en coulisses, c’est bien une TableLite<Photo> qui porte l’arbre d’expressions.
 
-## Analyse LINQ et arbre SQL
-Lorsqu’une requête LINQ est exécutée, Linqlite :
+### Analyse LINQ (Expression Visitors)
+Linqlite analyse l’expression LINQ via un visitor dédié.
 
-Récupère l’expression LINQ associée à la source (Expression de IQueryable).
+Il traduit :
+* ```Where```
+* ```Select```
+* ```OrderBy ```/ ```ThenBy```
+* ```Skip ```/ ```Take```
+* ```Count```, ```Any```, ```First```, ```Single```, etc.
 
-Traverse cette expression avec un visitor dédié.
+Chaque nœud LINQ est converti en un élément d’un **SQL Tree**.
 
-Construit un arbre SQL (SQL Tree) indépendant des détails de LINQ.
+### SQL Tree — représentation intermédiaire
+Le SQL Tree est une structure interne qui représente la requête de manière typée et indépendante du SQL texte.
 
-## Visitor LINQ
-Un visitor parcourt l’arbre d’expressions et traduit :
-
-> * Filtres (```Where```)
-> * Projections (```Select```)
-> * Tri (```OrderBy```, ```ThenBy```)
-> * Pagination (```Skip```, ```Take```)
-> * Agrégations simples (```Count```, ```Any```, ```First```, etc.)
-Chaque nœud LINQ est mappé à un élément de l’arbre SQL
-
-## SQL Tree
-L’arbre SQL est une représentation intermédiaire, typée et lisible, par exemple :
-
+Exemples de nœuds :
 ```SqlSelect```
+
 ```SqlFrom```
+
 ```SqlWhere```
+
 ```SqlOrderBy```
+
 ```SqlColumn```
+
 ```SqlParameter```
+
+
+Objectifs :
+
+* séparer la logique LINQ de la génération SQL
+* faciliter le débogage
+* permettre des évolutions futures sans casser le reste
+
+### Générateur SQL
+À partir du SQL Tree, Linqlite génère un SQL SQLite propre et déterministe.
+
+Exemple :
+
+```sql
+SELECT Id, Name, DateTaken
+FROM Photo
+WHERE DateTaken >= @p0
+ORDER BY DateTaken DESC
+```
+Le générateur gère :
+* les paramètres (```@p0```, ``@p1``, …)
+* les types SQLite
+* les limitations spécifiques à SQLite
+
+### Exécution & Hydratation
+Une fois le SQL généré :
+
+### Exécute la commande
+### Lit les résultats
+### Hydrate les objets C#
+### Enregistre les entités hydratées dans le tracker
+
+Hydratation :
+* mapping colonne → propriété
+* conversion des types
+* gestion des NULL
+* valeurs par défaut
+
+### Tracking d’entités
+Linqlite suit automatiquement les entités retournées par les requêtes.
+
+Objectifs :
+* détecter les modifications
+* générer des UPDATE ciblés
+* éviter les UPDATE inutiles
+
+permettre un workflow naturel :
+
+```csharp
+var photo = photos.First(p => p.Id == 42);
+photo.FlashEnabled = true; // Un UPDATE est déclenché
+```
+Le tracking repose sur :
+* un dictionnaire interne d’entités suivies
+* une génération SQL ciblée (```UPDATE Photo SET FlashEnabled = 1 WHERE Id = 42```)
+
+C’est léger, efficace, et cohérent avec l’esprit Linqlite.
+
+### Gestion automatique du schéma
+Linqlite gère :
+* ```CREATE TABLE IF NOT EXISTS```
+* ```ALTER TABLE ADD COLUMN``` pour les colonnes manquantes
+* mapping C# → SQLite
+* ```NOT NULL``` + ```DEFAULT ```pour les types non nullables
+
+colonnes nullable pour les types nullable
+
+Le schéma évolue automatiquement en fonction du modèle C#.
+
+Pas de scripts de migration.
+Pas de versioning.
+Pas de dette technique.
+
+### Extensibilité
+L’architecture permet d’ajouter facilement :
+* de nouveaux opérateurs LINQ
+* de nouveaux types C# → SQLite
+* des attributs (```[Ignore]```, ```[Default]```, etc.)
+* des conventions de nommage
+* des optimisations SQL
+
+### Résultat
+Tu obtiens un provider :
+* simple
+* propre
+* modulaire
+* auto‑évolutif
+* avec tracking d’entités
+* adapté à SQLite
+* facile à utiliser et à maintenir
+
+
+
 
 Objectifs du SQL Tree :
 
