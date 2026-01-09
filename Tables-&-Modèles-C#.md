@@ -109,7 +109,7 @@ Déclare une clé étrangère vers une autre table.
 
 ```csharp
 [Column("album_id")]
-[ForeignKey(typeof(Album), "id", OnDelete = ForeignKeyAction.Cascade)]
+[ForeignKey(typeof(Album), "id", true)] // Delete cascade
 public long? AlbumId { get; set; }
 ```
 Génère :
