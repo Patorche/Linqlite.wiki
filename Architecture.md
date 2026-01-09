@@ -3,7 +3,7 @@
 Linqlite est composé de quelques blocs bien séparés, chacun avec une responsabilité claire :
 
 > * Provider SQLite
-> * Sources LINQ (TableLite<T>)
+> * Sources LINQ (```TableLite<T>```)
 > * Analyse des expressions (visitors LINQ)
 > * Arbre SQL (SQL Tree)
 > * Générateur SQL
@@ -14,7 +14,7 @@ L’objectif est simple :
 prendre une requête LINQ, la transformer en SQL SQLite propre, l’exécuter, et retourner les résultats… sans magie ni surprise.
 
 ## Composant central : le provider SQLite
-Le point d’entrée de Linqlite est le provider : LinqSqliteProvider.
+Le point d’entrée de Linqlite est le provider : ```LinqSqliteProvider```.
 
 Responsabilités principales :
 
@@ -25,43 +25,40 @@ Gestion du schéma : Déléguer à un composant dédié la création / mise à j
 
 Exemple d’utilisation :
 
-csharp
-<pre>
+```csharp
 var provider = new LinqLiteProvider("photolab.db");
 
 var photos = provider.Table<Photo>();
 var tags   = provider.Table<Tag>();
 
 provider.EnsureTablesCreated();
-</pre>
+```
 Le provider reste volontairement mince : il orchestre, il ne fait pas tout lui-même.
 
-## Sources Linq : TableLite<T>
-Les tables sont exposées via TableLite<T>, une implémentation légère de IQueryable<T>.
+## Sources Linq : ```TableLite<T>```
+Les tables sont exposées via ```TableLite<T>```, une implémentation légère de IQueryable<T>.
 
-Rôle de TableLite<T> :
+Rôle de ```TableLite<T>``` :
 
 Point d’entrée LINQ :  
 Permet d’écrire des requêtes du type :
 
-csharp
-<pre>
+```csharp
 var recentPhotos = photos
     .Where(p => p.DateTaken >= someDate)
     .OrderByDescending(p => p.DateTaken);
-</pre>
+```
 Stockage du contexte :  
 Conserve une référence au provider et à l’expression LINQ courante.
 
 Déclenchement de l’exécution :  
-Lorsque la requête est matérialisée (ToList(), FirstOrDefault(), etc.), TableLite<T> délègue au provider / exécuteur la conversion en SQL + exécution.
+Lorsque la requête est matérialisée (```ToList()```, ```FirstOrDefault()```, etc.), ```TableLite<T>``` délègue au provider / exécuteur la conversion en SQL + exécution.
 
 Côté API, le code utilisateur ne voit que :
 
-csharp
-<pre>
+```csharp
 var photos = provider.Table<Photo>();
-</pre>
+```
 … mais en coulisses, c’est bien une TableLite<Photo> qui porte l’arbre d’expressions.
 
 ## Analyse LINQ et arbre SQL
@@ -76,22 +73,22 @@ Construit un arbre SQL (SQL Tree) indépendant des détails de LINQ.
 ## Visitor LINQ
 Un visitor parcourt l’arbre d’expressions et traduit :
 
-> * Filtres (`Where`)
-> * Projections (`Select`)
-> * Tri (`OrderBy`, `ThenBy`)
-> * Pagination (`Skip`, `Take`)
-> * Agrégations simples (`Count`, `Any`, `First`, etc.)
+> * Filtres (```Where```)
+> * Projections (```Select```)
+> * Tri (```OrderBy```, ```ThenBy```)
+> * Pagination (```Skip```, ```Take```)
+> * Agrégations simples (```Count```, ```Any```, ```First```, etc.)
 Chaque nœud LINQ est mappé à un élément de l’arbre SQL
 
 ## SQL Tree
 L’arbre SQL est une représentation intermédiaire, typée et lisible, par exemple :
 
-`SqlSelect`
-`SqlFrom`
-`SqlWhere`
-`SqlOrderBy`
-`SqlColumn`
-`SqlParameter`
+```SqlSelect```
+```SqlFrom```
+```SqlWhere```
+```SqlOrderBy```
+```SqlColumn```
+```SqlParameter```
 
 Objectifs du SQL Tree :
 
@@ -107,16 +104,15 @@ Responsabilités :
 
 1. Traduire le SQL Tree en texte SQL déterministe :
 
-sql
-<pre>
+```sql
 SELECT Id, Name, DateTaken
 FROM Photo
 WHERE DateTaken >= @p0
 ORDER BY DateTaken DESC
-</pre>
+```
 
 2. Gérer les paramètres :  
-Générer des paramètres nommés (@p0, @p1, …) et leur associer les valeurs.
+Générer des paramètres nommés (```@v0```, ```@v1```, …) et leur associer les valeurs.
 
 3. Respecter SQLite :  
 Types, syntaxe, fonctions, limitations spécifiques.
@@ -126,68 +122,66 @@ Une fois le SQL et les paramètres générés :
 
 > * Ouverture de la connexion SQLite.
 > * Création d’une commande ADO.NET.
-> * Exécution (`ExecuteReader`, `ExecuteScalar`, etc.).
+> * Exécution (```ExecuteReader```, ```ExecuteScalar```, etc.).
 
 ## Hydratation des objets :
 
 > * mapping des colonnes vers les propriétés du type T
-> * gestion des conversions (int → bool, TEXT → string, etc.)
-> * gestion des NULL / valeurs par défaut
+> * gestion des conversions (```→ ```, ```→ ```, etc.)
+> * gestion des ```/ valeurs par défaut
 
 Exemple côté utilisateur :
 
-csharp
-<pre>
+```csharp
 var adults = photos
     .Where(p => p.Age >= 18)
     .Select(p => new { p.Name, p.Age })
     .ToList();
-</pre>
+```
 Linqlite s’occupe du reste : LINQ → SQL → SQLite → objets.
 
-## Gestion du schéma : EnsureTablesCreated
+## Gestion du schéma : ```EnsureTablesCreated```
 Pour coller à l’esprit “Lite” et éviter les scripts de migration SQL, Linqlite propose un mécanisme simple :
 
 Le schéma est dérivé du modèle C#, et évolue automatiquement.
 
 ### Enregistrement des entités
-À chaque appel à `Table<T>()`, le provider enregistre le type T :
+À chaque appel à ```Table<T>()```, le provider enregistre le type ```T``` :
 
-csharp
-<pre>
+```csharp
 var photos = provider.Table<Photo>(); // enregistre Photo
 var tags   = provider.Table<Tag>();   // enregistre Tag
 Ces types alimentent la gestion du schéma.
-</pre>
-### `EnsureTablesCreated`
-La méthode `EnsureTablesCreated()` :
+```
+### ```EnsureTablesCreated```
+La méthode ```EnsureTablesCreated()``` :
 
 Parcourt tous les types enregistrés.
 
 Pour chaque type :
 
-> * crée la table si elle n’existe pas (`CREATE TABLE IF NOT EXISTS`)
-> * ajoute les colonnes manquantes (`ALTER TABLE ADD COLUMN`) avec `NOT NULL DEFAULT` si le type de la propriété n'est pas nullable
+> * crée la table si elle n’existe pas (```CREATE TABLE IF NOT EXISTS```)
+> * ajoute les colonnes manquantes (```ALTER TABLE ADD COLUMN```) avec ```NOT NULL DEFAULT``` si le type de la propriété n'est pas nullable
 
 ### Création de table
 À partir du type C#, Linqlite :
 
 > * détermine le nom de la table (par défaut : nom du type)
 > * inspecte les propriétés publiques mappées
-> * mappe types C# → types SQLite (`INTEGER`, `TEXT`, `REAL`, etc.)
-> * génère un `CREATE TABLE IF NOT EXISTS` ...
+> * mappe types C# → types SQLite (```INTEGER```, ```TEXT```, ```REAL```, etc.)
+> * génère un ```CREATE TABLE IF NOT EXISTS```...
 
-### Évolution de table (`ALTER TABLE`)
+### Évolution de table (```ALTER TABLE```)
 Pour gérer les évolutions :
 
 > * lit la structure existante via PRAGMA table_info(TableName)
 > * compare les colonnes existantes avec les propriétés du modèle C#
 > * pour chaque propriété manquante, génère un ALTER TABLE ADD COLUMN
 
-Gestion des NOT NULL / DEFAULT :
+Gestion des ```NOT NULL``` / ```DEFAULT``` :
 
 Propriété non nullable en C#  
-→ colonne `NOT NULL` avec `DEFAULT `adapté (`0`, `''`, etc.)
+→ colonne ```NOT NULL``` avec ```DEFAULT``` adapté (```0```, ```''```, etc.)
 
 Propriété nullable en C#  
 → colonne nullable, sans DEFAULT
