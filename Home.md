@@ -1,48 +1,98 @@
-# 🧩 Linqlite — Un provider Linq minimaliste simple et efficace… pour Sqlite
+# 🏠 Linqlite — Home
 
-Bienvenue dans Linqlite, un provider LINQ conçu pour ceux qui ont envie de comprendre ce qui se passe sous le capot — et qui souhaitent utiliser un moteur simple, plutôt qu'un énrome framework pour des besoins modestes
+Bienvenue dans le wiki de Linqlite, un provider LINQ minimaliste, élégant et entièrement dédié à SQLite.
 
-Linqlite, c’est un peu comme un bon espresso :
-petit, intense, efficace, et sans mousse inutile.
+Linqlite a un objectif simple :
+> offrir une expérience LINQ fluide, prévisible et légère, sans ORM lourd, sans magie, et sans scripts de migration.
 
-## 🎯 Objectif du projet
-Linqlite a été créé avec une idée simple :
+Ce wiki vous guide à travers l’architecture, les concepts clés et l’utilisation de Linqlite dans vos projets.
 
-Offrir un provider LINQ léger, lisible, extensible et maintenable.
+## Qu’est‑ce que Linqlite ?
+Linqlite est un provider LINQ conçu pour :
 
-Pas de magie noire, pas de génération de code obscure, pas de pipeline ésotérique.
-Juste du C#, des expression trees, un SQL builder propre, et une architecture qui respire.
+* transformer vos requêtes LINQ en SQL SQLite propre et lisible
+* exécuter ces requêtes via ADO.NET
+* hydrater vos objets C#
+* gérer automatiquement la création et l’évolution du schéma SQLite
+* rester simple, léger et agréable à utiliser
 
-Le projet est né de l'envie de profiter de la puissance de Linq dans des applications qui utilisent des petites bases de données.
-Plus besoin d'écrire ses requêtes SQL dans tous les sens et pour chaque besoin. 
+Il ne cherche pas à remplacer un ORM complet.
+Il vise la praticité, la transparence, et la maîtrise.
 
-## 🗄️ Aujourd’hui : un provider 100 % SQLite
+## Principes fondateurs
+* Lite : pas de magie, pas de surcouche lourde
+* Prévisible : LINQ → SQL → SQLite, sans surprise
+* Auto‑évolutif : les tables s’adaptent à votre modèle C#
+* Ciblé : optimisé exclusivement pour SQLite
+* Lisible : SQL généré clair, déterministe, facile à déboguer
+* Modulaire : architecture propre, composants séparés
 
-Linqlite est actuellement orienté exclusivement vers SQLite.
+### Fonctionnalités principales
+Requêtes LINQ complètes
+```Where```, ```Select```, ```OrderBy```, ```Skip```, ```Take```, ```Count```, etc.
 
-Il ne cherche pas à être universel, mais à être bon dans ce qu’il fait.
+### Génération SQL propre
+```sql 
+SELECT Id, Name, DateTaken 
+FROM Photo 
+WHERE DateTaken >= @p0 
+ORDER BY DateTaken DESC
+```
+### Gestion automatique du schéma
+* ```CREATE TABLE IF NOT EXISTS```
+* ```ALTER TABLE ADD COLUMN``` pour les colonnes manquantes
+* mapping C# → SQLite
+* gestion des ```NOT NULL``` + ```DEFAULT ``` pour les types non nullables
 
-Son utilisation se résume à trois étapes :
+### API simple et naturelle
+```csharp
+var provider = new LinqLiteProvider("photolab.db");
 
-> * Instancier un provider avec un simple nom de fichier SQLite
-> * Générer la base si elle n’existe pas encore
-> * Instancier des tables LINQ (oui, on va reparler du nom…)
+var photos = provider.Table<Photo>();
+provider.EnsureTablesCreated();
 
-S’amuser avec LINQ comme si de rien n’était
+var recent = photos
+    .Where(p => p.DateTaken >= DateTime.Today.AddDays(-7))
+    .ToList();
+```
 
-Pas de configuration XML, pas de migrations ésotériques, pas de magie.
-Juste du code clair.
+### Structure du wiki
+**Architecture  **
+Vue complète des composants internes : provider, SQL Tree, visitors, exécution, schéma.
 
-## 🚀 Ce que Linqlite sait faire
-> * Analyser des requêtes LINQ via un visitor clair et modulaire
-> * Construire un arbre SQL cohérent et typé
-> * Générer du SQL propre, lisible et déterministe
-> * Exécuter la requête et hydrater les objets
-> * Gérer les projections, les sélections, les filtres, les agrégations…
+(À venir) **Tables & Modèle C#**  
+Comment Linqlite mappe vos classes vers SQLite.
 
-Linqlite ne cherche pas à remplacer EF Core ou Dapper.
+(À venir) **Requêtes LINQ supportées**  
+Liste des opérateurs pris en charge.
 
-Il cherche à être facile à mettre en place, compréhensible, maîtrisable, plaisant à utiliser et léger.
+(À venir) **SQL généré**  
+Exemples concrets de traduction LINQ → SQL.
 
-Conçu pour Sqlite, son utilisation est simple.
+(À venir) G**estion du schéma**  
+Détails sur ```EnsureTablesCreated```, ```ALTER TABLE```, mapping des types, etc.
 
+### Philosophie
+* Linqlite n’est pas un ORM.
+* Il ne gère pas :
+* les relations complexes
+* les migrations versionnées
+* les proxys
+* les conventions avancées
+
+Et c’est volontaire.
+
+Linqlite est un outil de travail, pas un framework tentaculaire.
+Il vous laisse le contrôle, tout en vous simplifiant la vie.
+
+### Commencer
+1. Créez un provider SQLite
+1. Déclarez vos tables via Table<T>()
+1. Appelez EnsureTablesCreated()
+1. Écrivez vos requêtes LINQ
+1. Profitez
+
+### Pourquoi Linqlite ?
+* Parce que coder doit rester un plaisir.
+* Parce que SQLite mérite un provider LINQ simple et propre.
+* Parce que vous n’avez pas besoin d’un ORM de 20 Mo pour faire une requête SELECT.
