@@ -1,11 +1,11 @@
-🧩 Linqlite — Un provider Linq minimaliste simple et efficace… pour Sqlite
+# 🧩 Linqlite — Un provider Linq minimaliste simple et efficace… pour Sqlite
 
 Bienvenue dans Linqlite, un provider LINQ conçu pour ceux qui ont envie de comprendre ce qui se passe sous le capot — et qui souhaitent utiliser un moteur simple, plutôt qu'un énrome framework pour des besoins modestes
 
 Linqlite, c’est un peu comme un bon espresso :
 petit, intense, efficace, et sans mousse inutile.
 
-🎯 Objectif du projet
+## 🎯 Objectif du projet
 Linqlite a été créé avec une idée simple :
 
 Offrir un provider LINQ léger, lisible, extensible et maintenable.
@@ -16,7 +16,7 @@ Juste du C#, des expression trees, un SQL builder propre, et une architecture qu
 Le projet est né de l'envie de profiter de la puissance de Linq dans des applications qui utilisent des petites bases de données.
 Plus besoin d'écrire ses requêtes SQL dans tous les sens et pour chaque besoin. 
 
-🗄️ Aujourd’hui : un provider 100 % SQLite
+## 🗄️ Aujourd’hui : un provider 100 % SQLite
 
 Linqlite est actuellement orienté exclusivement vers SQLite.
 
@@ -33,7 +33,7 @@ S’amuser avec LINQ comme si de rien n’était
 Pas de configuration XML, pas de migrations ésotériques, pas de magie.
 Juste du code clair.
 
-🚀 Ce que Linqlite sait faire
+## 🚀 Ce que Linqlite sait faire
 > * Analyser des requêtes LINQ via un visitor clair et modulaire
 > * Construire un arbre SQL cohérent et typé
 > * Générer du SQL propre, lisible et déterministe
