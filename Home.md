@@ -1,6 +1,6 @@
 # 🏠 Linqlite — Home
 
-Bienvenue dans le wiki de Linqlite, un provider LINQ minimaliste, élégant et entièrement dédié à SQLite.
+Bienvenue dans le wiki de Linqlite, un provider LINQ minimaliste entièrement dédié à SQLite.
 
 Linqlite a un objectif simple :
 > offrir une expérience LINQ fluide, prévisible et légère, sans ORM lourd, sans magie, et sans scripts de migration.
@@ -14,7 +14,7 @@ Linqlite est un provider LINQ conçu pour :
 * exécuter ces requêtes via ADO.NET
 * hydrater vos objets C#
 * gérer automatiquement la création et l’évolution du schéma SQLite
-* rester simple, léger et agréable à utiliser
+* rester simple, léger et simple à utiliser
 
 Il ne cherche pas à remplacer un ORM complet.
 Il vise la praticité, la transparence, et la maîtrise.
@@ -46,7 +46,7 @@ ORDER BY DateTaken DESC
 
 ### API simple et naturelle
 ```csharp
-var provider = new LinqLiteProvider("photolab.db");
+var provider = new LinqliteProvider("photolab.db");
 
 var photos = provider.Table<Photo>();
 provider.EnsureTablesCreated();
@@ -58,9 +58,9 @@ var recent = photos
 
 ### Structure du wiki
 **Architecture  **
-Vue complète des composants internes : provider, SQL Tree, visitors, exécution, schéma.
+Vue complète des composants internes : provider, arbre SQL, visitors, exécution, schéma.
 
-(À venir) **Tables & Modèle C#**  
+**Tables & Modèle C#**  
 Comment Linqlite mappe vos classes vers SQLite.
 
 (À venir) **Requêtes LINQ supportées**  
@@ -69,7 +69,7 @@ Liste des opérateurs pris en charge.
 (À venir) **SQL généré**  
 Exemples concrets de traduction LINQ → SQL.
 
-(À venir) G**estion du schéma**  
+(À venir) **Gestion du schéma**  
 Détails sur ```EnsureTablesCreated```, ```ALTER TABLE```, mapping des types, etc.
 
 ### Philosophie
