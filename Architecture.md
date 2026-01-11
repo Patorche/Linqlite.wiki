@@ -51,6 +51,7 @@ Chaque nœud LINQ est converti en un élément d’un **arbre SQL**.
 L’arbre SQL est une structure interne qui représente la requête de manière typée et indépendante du SQL texte.
 
 Exemples de nœuds :
+
 ```SqlSelect```
 
 ```SqlFrom```
