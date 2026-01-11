@@ -11,7 +11,7 @@ Cette page décrit en détail :
 
 ```csharp
 [Table("photos")]
-public class Photo { }
+public class Photo : SqliteEntity { }
 ```
 
 # Attribut Column (obligatoire)
