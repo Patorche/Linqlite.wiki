@@ -28,8 +28,8 @@ Exemple :
 ```csharp
 public class Photo : SqliteEntity
 {
-[Column()]
-public Localisation Localisation { get; set; }
+>[Column()]
+>public Localisation Localisation { get; set; }
 }
 
 public class Localisation : SqliteEntity 
