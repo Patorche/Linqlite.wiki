@@ -22,10 +22,6 @@ Chaque propriété persistée doit être décorée avec :
 public string? Name { get; set; }
 Cet attribut définit :
 ```
-le nom exact de la colonne SQLite
-l’ordre de déclaration
-la présence dans les ```ALTER TABLE```
-Linqlite n’invente jamais de nom de colonne.
 
 # Attribut PrimaryKey
 Déclare une clé primaire.
