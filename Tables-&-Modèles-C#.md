@@ -112,10 +112,6 @@ Génère :
 ```sql
 FOREIGN KEY(album_id) REFERENCES Album(id) ON DELETE CASCADE
 ```
-Notes :
-
-Linqlite respecte les règles SQLite (clé étrangère activée via ```PRAGMA```)
-les relations sont déclaratives mais non navigables (pas de lazy loading)
 
 # Nullabilité & valeurs par défaut
 Linqlite combine :
