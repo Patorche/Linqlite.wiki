@@ -8,7 +8,6 @@ Cette page décrit en détail :
 * la création et l’évolution automatique des tables
 
 # Attribut Table (Obligatoire)
-Si vous souhaitez définir explicitement le nom de la table :
 
 ```csharp
 [Table("photos")]
