@@ -20,7 +20,27 @@ Chaque propriété persistée doit être décorée avec :
 ```csharp
 [Column("column_name")]
 public string? Name { get; set; }
-Cet attribut définit :
+```
+
+Note : une propriété peut être un objet qui mappe des colonnes.
+
+Exemple : 
+```csharp
+public class Photo : SqliteEntity
+{
+[Column()]
+public Localisation Localisation { get; set; }
+}
+
+public class Localisation : SqliteEntity 
+{
+[Column("latitude")]
+public double Latitude {get; set;}
+[Column("longitude")]
+public double Longitude {get; set;}
+
+}
+
 ```
 
 # Attribut PrimaryKey
